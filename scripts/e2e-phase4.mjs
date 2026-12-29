@@ -30,6 +30,17 @@ async function waitForText(page, text, timeout = 10_000) {
   await page.getByText(text, { exact: false }).first().waitFor({ timeout });
 }
 
+async function longPress(page, locator, holdMs = 900) {
+  const box = await locator.boundingBox();
+  if (!box) {
+    throw new Error('longPress target has no bounding box');
+  }
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(holdMs);
+  await page.mouse.up();
+}
+
 try {
   // ---------- 手机流程 ----------
   const mobileContext = await browser.newContext({
@@ -130,11 +141,8 @@ try {
   await page.waitForURL('**/player');
   await page.getByTestId('player-timer').waitFor();
 
-  // 结束需二次确认
-  await page.getByRole('button', { name: '结束训练' }).click();
-  const dialog = page.locator('.modal');
-  await dialog.waitFor();
-  await dialog.getByRole('button', { name: '结束训练' }).click();
+  // 长按暂停键结束训练
+  await longPress(page, page.getByRole('button', { name: '暂停训练' }));
   await page.waitForURL('**/summary');
   await waitForText(page, '提前结束');
   await page.getByRole('button', { name: '返回首页' }).click();
@@ -224,9 +232,8 @@ try {
   await desktop.waitForTimeout(150);
   await desktop.screenshot({ path: `${SCREENSHOT_DIR}/player-landscape.png` });
 
-  // 清理运行中的 Open Timer
-  await desktop.getByRole('button', { name: '结束训练' }).click();
-  await desktop.locator('.modal').getByRole('button', { name: '结束训练' }).click();
+  // 清理运行中的 Open Timer（长按暂停键结束）
+  await longPress(desktop, desktop.getByRole('button', { name: '暂停训练' }));
   await desktop.waitForURL('**/summary');
   await waitForText(desktop, '训练结束');
   await desktop.screenshot({ path: `${SCREENSHOT_DIR}/summary-desktop.png` });

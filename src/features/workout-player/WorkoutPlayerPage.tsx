@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { generateTimeline } from '../../core/timer/timeline/generateTimeline';
-import { ConfirmDialog, StatusChip } from '../../design-system/components/Controls';
+import { StatusChip } from '../../design-system/components/Controls';
 import { Icon } from '../../design-system/components/Icons';
 import { useAppServices, useStoreSnapshot } from '../../app/providers/appServicesHooks';
+import { createLongPressStop, type LongPressStopController } from './longPressStop';
 import {
   formatCountdownMs,
   formatDurationLabel,
@@ -22,9 +23,11 @@ export function WorkoutPlayerPage() {
   const state = useStoreSnapshot(services.workout);
   const settingsState = useStoreSnapshot(services.settings);
   const navigate = useNavigate();
-  const [confirmEndOpen, setConfirmEndOpen] = useState(false);
   const [controlError, setControlError] = useState<string | null>(null);
   const [audioCheckTick, setAudioCheckTick] = useState(0);
+  const [holdActive, setHoldActive] = useState(false);
+  const suppressClickRef = useRef(false);
+  const holdControllerRef = useRef<LongPressStopController | null>(null);
 
   useEffect(() => {
     if (state.status === 'summary') {
@@ -100,6 +103,41 @@ export function WorkoutPlayerPage() {
     if (result && !result.ok) {
       setControlError('当前状态下无法执行该操作');
     }
+  };
+
+  const getHoldController = (): LongPressStopController => {
+    if (!holdControllerRef.current) {
+      holdControllerRef.current = createLongPressStop(() => {
+        setHoldActive(false);
+        suppressClickRef.current = true;
+        dispatch({ type: 'CANCEL' });
+      });
+    }
+    return holdControllerRef.current;
+  };
+
+  const startHold = (): void => {
+    suppressClickRef.current = false;
+    setHoldActive(true);
+    getHoldController().start();
+  };
+
+  const finishHold = (): void => {
+    const controller = holdControllerRef.current;
+    if (!controller) {
+      return;
+    }
+    const completed = controller.end();
+    setHoldActive(false);
+    if (completed) {
+      suppressClickRef.current = true;
+    }
+  };
+
+  const cancelHold = (): void => {
+    holdControllerRef.current?.cancel();
+    setHoldActive(false);
+    suppressClickRef.current = true;
   };
 
   const unlockAudio = async (): Promise<void> => {
@@ -309,15 +347,107 @@ export function WorkoutPlayerPage() {
         </div>
 
         <div className="player-controls__primary">
-          <button
-            type="button"
-            className={`primary-control ${isPaused ? 'is-paused' : ''}`}
-            aria-label={isPaused ? '继续训练' : '暂停训练'}
-            onClick={() => dispatch({ type: isPaused ? 'RESUME' : 'PAUSE' })}
-          >
-            <Icon name={isPaused ? 'play' : 'pause'} size={34} />
-            <span>{isPaused ? '继续' : '暂停'}</span>
-          </button>
+          <div className={`primary-control-wrap ${holdActive ? 'is-holding' : ''}`}>
+            {holdActive ? (
+              <svg className="primary-control-hold-ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle className="primary-control-hold-ring__track" cx="50" cy="50" r="47" />
+                <circle
+                  className="primary-control-hold-ring__progress"
+                  cx="50"
+                  cy="50"
+                  r="47"
+                  pathLength={100}
+                />
+              </svg>
+            ) : null}
+            <button
+              type="button"
+              className={`primary-control ${isPaused ? 'is-paused' : ''}`}
+              data-testid="player-primary-control"
+              aria-label={isPaused ? '继续训练' : '暂停训练'}
+              aria-description="长按结束训练"
+              title="长按结束训练"
+              onClick={() => {
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  return;
+                }
+                dispatch({ type: isPaused ? 'RESUME' : 'PAUSE' });
+              }}
+              onPointerDown={(event) => {
+                if (event.pointerType === 'mouse' && event.button !== 0) {
+                  return;
+                }
+                try {
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                } catch {
+                  // 部分环境不支持 pointer capture，不影响后续松手检测
+                }
+                startHold();
+              }}
+              onPointerUp={(event) => {
+                if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+                }
+                finishHold();
+              }}
+              onPointerCancel={() => cancelHold()}
+              onPointerMove={(event) => {
+                if (!holdControllerRef.current?.isHolding()) {
+                  return;
+                }
+                const rect = event.currentTarget.getBoundingClientRect();
+                if (
+                  event.clientX < rect.left ||
+                  event.clientX > rect.right ||
+                  event.clientY < rect.top ||
+                  event.clientY > rect.bottom
+                ) {
+                  cancelHold();
+                }
+              }}
+              onLostPointerCapture={() => {
+                if (holdControllerRef.current?.isHolding()) {
+                  cancelHold();
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== ' ' && event.key !== 'Enter') {
+                  return;
+                }
+                event.preventDefault();
+                if (event.repeat) {
+                  return;
+                }
+                startHold();
+              }}
+              onKeyUp={(event) => {
+                if (event.key !== ' ' && event.key !== 'Enter') {
+                  return;
+                }
+                event.preventDefault();
+                const controller = holdControllerRef.current;
+                if (!controller) {
+                  return;
+                }
+                const wasHolding = controller.isHolding();
+                const completed = controller.end();
+                setHoldActive(false);
+                suppressClickRef.current = true;
+                if (!completed && wasHolding) {
+                  dispatch({ type: isPaused ? 'RESUME' : 'PAUSE' });
+                }
+              }}
+              onBlur={() => {
+                if (holdControllerRef.current?.isHolding()) {
+                  cancelHold();
+                }
+              }}
+            >
+              <Icon name={isPaused ? 'play' : 'pause'} size={34} />
+              <span>{holdActive ? '继续按住' : isPaused ? '继续' : '暂停'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="player-controls__adjust">
@@ -338,33 +468,7 @@ export function WorkoutPlayerPage() {
             <span>+15s</span>
           </button>
         </div>
-
-        <button
-          type="button"
-          className="button button--danger-ghost end-button"
-          onClick={() => setConfirmEndOpen(true)}
-        >
-          <Icon name="flag" size={18} /> 结束训练
-        </button>
       </footer>
-
-      <ConfirmDialog
-        open={confirmEndOpen}
-        title="结束当前训练？"
-        description={
-          isOpenTimer
-            ? '将结束本次 Open Timer 并立即查看训练总结。'
-            : '将立即停止计时并进入训练总结，已完成的阶段与时间会保留。'
-        }
-        confirmLabel="结束训练"
-        cancelLabel="继续训练"
-        danger
-        onCancel={() => setConfirmEndOpen(false)}
-        onConfirm={() => {
-          setConfirmEndOpen(false);
-          dispatch({ type: 'CANCEL' });
-        }}
-      />
     </div>
   );
 }
