@@ -22,7 +22,8 @@
   --font-display:
     'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --font-numeric:
-    'DIN Alternate', 'SF Pro Display', 'Bahnschrift', 'Helvetica Neue', Arial, system-ui, sans-serif;
+    'DIN Alternate', 'SF Pro Display', 'Bahnschrift', 'Helvetica Neue', Arial, system-ui,
+    'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -1904,6 +1905,28 @@ p {
   min-height: 100dvh;
   padding: 24px;
   text-align: center;
+}
+
+/* 统一所有数值展示的数字字体与等宽数字 */
+.timer-value,
+.stepper__input,
+.range-field__value,
+.preview-card__value,
+.quick-card__meta,
+.plan-card__meta,
+.timeline-item__time,
+.player-round-label,
+.overall-progress__meta,
+.next-card__meta,
+.summary-hero__value,
+.summary-hero__meta,
+.stat-card__value,
+.history-card__main .muted,
+.recent-card__main .muted,
+.summary-header .muted,
+.preview-card__top .muted {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Responsive */
