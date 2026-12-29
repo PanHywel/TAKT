@@ -81,7 +81,6 @@ export function HistoryDetailPage() {
   const statusTone: 'success' | 'warning' = record.status === 'complete' ? 'success' : 'warning';
 
   const retrain = async (): Promise<void> => {
-    void services.audioEngine.unlock();
     const result = await services.workout.startWorkout({
       planId: record.workoutPlanId,
       planName: name,

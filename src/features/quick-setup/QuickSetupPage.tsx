@@ -103,7 +103,6 @@ export function QuickSetupPage() {
       return;
     }
     setBusy(true);
-    void services.audioEngine.unlock();
     const result = await services.workout.startWorkout({
       planId: editingPlanId ?? makeId('quick'),
       planName: normalizedName,

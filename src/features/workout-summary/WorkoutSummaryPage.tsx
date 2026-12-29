@@ -40,7 +40,6 @@ export function WorkoutSummaryPage() {
   const statusTone: 'success' | 'warning' = summary.status === 'complete' ? 'success' : 'warning';
 
   const retrain = async (): Promise<void> => {
-    void services.audioEngine.unlock();
     const result = await services.workout.startWorkout({
       planId: context.planId,
       planName: context.planName,

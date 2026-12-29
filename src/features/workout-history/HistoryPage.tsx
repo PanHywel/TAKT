@@ -170,7 +170,6 @@ export function HistoryPage() {
                       className="button button--small button--primary"
                       onClick={() => {
                         void (async () => {
-                          void services.audioEngine.unlock();
                           const result = await services.workout.startWorkout({
                             planId: record.workoutPlanId,
                             planName: name,

@@ -109,6 +109,16 @@ describe('AudioEngine 解锁与能力状态', () => {
   });
 });
 
+describe('AudioEngine 语音预热', () => {
+  it('unlock 时在用户手势中预热 SpeechSynthesis，且重复 unlock 仍可安全调用', async () => {
+    const { engine, speechAdapter } = setup('suspended');
+    expect(await engine.unlock()).toBe(true);
+    expect(speechAdapter.primeCount).toBe(1);
+    expect(await engine.unlock()).toBe(true);
+    expect(speechAdapter.primeCount).toBe(2);
+  });
+});
+
 describe('AudioEngine 中断与页面恢复', () => {
   it('AudioContext 中断时停止当前音效并更新状态，页面可见时尝试 resume', async () => {
     const { engine, renderer, audioContext, errors } = setup('running');

@@ -55,7 +55,6 @@ export function PlansPage() {
       return;
     }
     setBusyPlanId(plan.id);
-    void services.audioEngine.unlock();
     const result = await services.workout.startWorkout({
       planId: plan.id,
       planName: plan.name,

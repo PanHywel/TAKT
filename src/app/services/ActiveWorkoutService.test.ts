@@ -114,6 +114,7 @@ function createService(
     ownership?: SessionOwnershipRegistry;
     renderer?: FakeAudioRenderer;
     speech?: FakeSpeechSynthesisAdapter;
+    audioContext?: FakeAudioContextController;
   },
 ) {
   const lifecycle = shared?.lifecycle ?? new FakePageLifecycle();
@@ -121,8 +122,10 @@ function createService(
   const ownership = shared?.ownership ?? new SessionOwnershipRegistry();
   const renderer = shared?.renderer ?? new FakeAudioRenderer();
   const speech = shared?.speech ?? new FakeSpeechSynthesisAdapter();
-  const context = new FakeAudioContextController();
-  context.setState('running');
+  const context = shared?.audioContext ?? new FakeAudioContextController();
+  if (!shared?.audioContext) {
+    context.setState('running');
+  }
   const audioEngine = new AudioEngine({
     renderer,
     speechAdapter: speech,
@@ -388,6 +391,46 @@ describe('ActiveWorkoutService 生命周期与持久化', () => {
     if (state.status === 'active') {
       expect(state.session.currentRemainingMs).toBe(9_000);
     }
+    env.service.releaseActiveResources();
+  });
+});
+
+class DeferredUnlockContext extends FakeAudioContextController {
+  private releaseUnlock: (() => void) | null = null;
+
+  override async unlock(): Promise<void> {
+    this.unlockCalls += 1;
+    await new Promise<void>((resolve) => {
+      this.releaseUnlock = resolve;
+    });
+    this.setState('running');
+  }
+
+  release(): void {
+    this.releaseUnlock?.();
+  }
+}
+
+describe('ActiveWorkoutService 音频解锁顺序', () => {
+  it('开始训练前等待音频解锁完成，避免开始事件在未 running 时被丢弃', async () => {
+    const storage = await createStorage();
+    const context = new DeferredUnlockContext();
+    context.setState('suspended');
+    const env = createService(storage, undefined, { audioContext: context });
+
+    const startPromise = env.service.startWorkout({
+      planId: 'unlock-test',
+      planName: '解锁测试',
+      protocol: { ...protocol, prepareMs: 0 },
+    });
+    await Promise.resolve();
+    expect(context.unlockCalls).toBe(1);
+    expect(env.renderer.plays).toHaveLength(0);
+
+    context.release();
+    const result = await startPromise;
+    expect(result?.ok).toBe(true);
+    expect(env.renderer.plays.length).toBeGreaterThan(0);
     env.service.releaseActiveResources();
   });
 });

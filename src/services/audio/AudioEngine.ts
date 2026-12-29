@@ -225,6 +225,7 @@ export class AudioEngine {
   }
 
   async unlock(): Promise<boolean> {
+    this.speechEngine.prime();
     if (!this.audioContext.isSupported()) {
       this.report(new AudioError('AUDIO_CONTEXT_UNSUPPORTED', '当前环境不支持 AudioContext'));
       this.syncContextState();

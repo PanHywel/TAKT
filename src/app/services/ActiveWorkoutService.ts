@@ -200,6 +200,9 @@ export class ActiveWorkoutService {
     this.releaseActiveResources();
     this.audioEngine.resetSession();
     this.audioEngine.setMuted(false);
+    // 必须在同一用户手势调用栈中同步发起解锁，并等待其完成后再派发 START 事件，
+    // 否则 AudioContext 尚未 running 时首个提示音会被丢弃。
+    await this.audioEngine.unlock();
 
     this.sessionCounter += 1;
     const sessionId = `workout-${Math.floor(Math.max(0, this.clock.wallNow()))}-${this.sessionCounter}-${Math.random()
@@ -242,6 +245,7 @@ export class ActiveWorkoutService {
     if (this.driver !== null) {
       return false;
     }
+    await this.audioEngine.unlock();
     const result = await recoverWorkoutRuntimeDriver({
       storage: this.storage,
       ownership: this.ownership,

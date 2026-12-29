@@ -198,6 +198,7 @@ export class FakeSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
   readonly spoken: SpeechUtteranceRequest[] = [];
   readonly playbacks: FakeSpeechPlayback[] = [];
   cancelCount = 0;
+  primeCount = 0;
   throwOnSpeak: Error | null = null;
 
   isSupported(): boolean {
@@ -216,6 +217,10 @@ export class FakeSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
 
   cancel(): void {
     this.cancelCount += 1;
+  }
+
+  prime(): void {
+    this.primeCount += 1;
   }
 }
 

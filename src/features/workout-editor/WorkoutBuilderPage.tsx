@@ -519,7 +519,6 @@ export function WorkoutBuilderPage() {
       return;
     }
     setBusy(true);
-    void services.audioEngine.unlock();
     const result = await services.workout.startWorkout({
       planId: draft.planId ?? makeId('custom'),
       planName: normalizedName,

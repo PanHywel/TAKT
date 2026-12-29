@@ -75,8 +75,6 @@ export function HomePage() {
       return;
     }
     setBusy(true);
-    // 在用户手势中触发音频解锁
-    void services.audioEngine.unlock();
     const result = await services.workout.startWorkout({
       planId: plan.id,
       planName: plan.name,
@@ -95,7 +93,6 @@ export function HomePage() {
       return;
     }
     setBusy(true);
-    void services.audioEngine.unlock();
     const restored = await services.workout.resumeWorkout();
     setBusy(false);
     if (restored) {

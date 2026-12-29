@@ -20,6 +20,8 @@ export interface SpeechSynthesisAdapter {
   isSupported(): boolean;
   speak(request: SpeechUtteranceRequest): SpeechPlayback;
   cancel(): void;
+  /** 可选：在用户手势中预热语音引擎（例如移动端需在 gesture 内触发 speak）。 */
+  prime?(): void;
 }
 
 export interface SpeechRequest extends SpeechUtteranceRequest {
@@ -110,6 +112,14 @@ export class SpeechEngine {
           error,
         ),
       );
+    }
+  }
+
+  prime(): void {
+    try {
+      this.adapter.prime?.();
+    } catch {
+      // 预热失败不影响后续语音与提示音
     }
   }
 

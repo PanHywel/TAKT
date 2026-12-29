@@ -45,7 +45,10 @@ function mapContextState(state: string | undefined): AudioContextState {
 
 export interface BrowserAudioContextOptions {
   readonly contextFactory?: () => AudioContext;
+  readonly unlockTimeoutMs?: number;
 }
+
+const DEFAULT_UNLOCK_TIMEOUT_MS = 500;
 
 /**
  * 浏览器 AudioContext 生命周期适配：延迟创建、按用户手势 unlock、状态同步。
@@ -53,12 +56,14 @@ export interface BrowserAudioContextOptions {
  */
 export class BrowserAudioContext implements AudioContextController {
   private readonly contextFactory: (() => AudioContext) | null;
+  private readonly unlockTimeoutMs: number;
   private context: AudioContext | null = null;
   private state: AudioContextState;
   private readonly listeners = new Set<(state: AudioContextState) => void>();
 
   constructor(options: BrowserAudioContextOptions = {}) {
     this.contextFactory = options.contextFactory ?? null;
+    this.unlockTimeoutMs = options.unlockTimeoutMs ?? DEFAULT_UNLOCK_TIMEOUT_MS;
     this.state = this.isSupported() ? 'uninitialized' : 'unavailable';
   }
 
@@ -92,7 +97,7 @@ export class BrowserAudioContext implements AudioContextController {
     }
     this.handleStateChange();
     if (this.context.state !== 'running') {
-      await this.context.resume();
+      await this.resumeWithTimeout(this.context);
     }
     this.handleStateChange();
     if (this.state !== 'running') {
@@ -105,7 +110,7 @@ export class BrowserAudioContext implements AudioContextController {
       throw new Error('AudioContext 尚未创建');
     }
     if (this.context.state !== 'running') {
-      await this.context.resume();
+      await this.resumeWithTimeout(this.context);
     }
     this.handleStateChange();
   }
@@ -119,6 +124,37 @@ export class BrowserAudioContext implements AudioContextController {
 
   getContext(): AudioContext | null {
     return this.context;
+  }
+
+  private async resumeWithTimeout(context: AudioContext): Promise<void> {
+    await new Promise<void>((resolve, reject) => {
+      let done = false;
+      const timer = setTimeout(() => {
+        if (done) {
+          return;
+        }
+        done = true;
+        resolve();
+      }, this.unlockTimeoutMs);
+      context.resume().then(
+        () => {
+          if (done) {
+            return;
+          }
+          done = true;
+          clearTimeout(timer);
+          resolve();
+        },
+        (error: unknown) => {
+          if (done) {
+            return;
+          }
+          done = true;
+          clearTimeout(timer);
+          reject(error);
+        },
+      );
+    });
   }
 
   private createContext(): AudioContext | null {
