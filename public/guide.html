@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B0D0B" />
+    <title>TAKT · 使用说明</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0d0b;
+        --panel: #151915;
+        --border: #2a3029;
+        --text: #f5f7f2;
+        --muted: #929a90;
+        --accent: #b7f34a;
+        --danger: #ff625c;
+        --ready: #f5c451;
+        --rest: #36b9d6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+        line-height: 1.7;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 28px 20px 48px;
+      }
+      h1 {
+        margin: 8px 0 4px;
+        color: var(--accent);
+        font-size: 34px;
+        letter-spacing: 0.04em;
+      }
+      h2 {
+        margin: 28px 0 8px;
+        font-size: 18px;
+      }
+      p,
+      li {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .eyebrow {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.18em;
+      }
+      .card {
+        margin-top: 14px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--panel);
+      }
+      a {
+        color: var(--accent);
+      }
+      .modes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 0;
+        list-style: none;
+      }
+      .modes li {
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      strong {
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">TAKT · PERFORMANCE TIMER</p>
+      <h1>CONTROL YOUR RHYTHM.</h1>
+      <p>专业运动间歇计时工具。打开即用，本地优先，离线可用。</p>
+
+      <h2>快捷训练模式</h2>
+      <ul class="modes">
+        <li><strong>Tabata</strong> · 8 轮 20 秒运动 / 10 秒休息</li>
+        <li><strong>HIIT</strong> · 自定义运动/休息/轮数</li>
+        <li><strong>Boxing</strong> · 回合制运动/休息</li>
+        <li><strong>EMOM</strong> · 每分钟完成指定任务</li>
+        <li><strong>AMRAP</strong> · 固定时间内尽可能多轮</li>
+        <li><strong>Custom</strong> · 快速自定义间歇</li>
+        <li><strong>Open Timer</strong> · 不限时正计时</li>
+      </ul>
+
+      <h2>训练操作</h2>
+      <div class="card">
+        <ul>
+          <li>大倒计时与圆环展示当前阶段剩余时间，颜色区分准备/运动/休息。</li>
+          <li>暂停会冻结计时；继续后从冻结位置恢复。</li>
+          <li>跳过/上一阶段切换时间轴片段；±15 秒可调整当前阶段剩余时间。</li>
+          <li>结束训练有二次确认；结束后进入训练总结。</li>
+          <li>右上/侧栏可查看下一阶段、轮次与整体进度，并快速切换音效/语音/静音。</li>
+        </ul>
+      </div>
+
+      <h2>声音与语音</h2>
+      <div class="card">
+        <ul>
+          <li>浏览器要求用户手势后才能解锁 AudioContext；首次开始训练会自动尝试解锁。</li>
+          <li>语音使用设备 SpeechSynthesis，语言、音色和后台行为取决于浏览器与系统。</li>
+          <li>支持 TACTICAL / CLASSIC / SUBTLE 三套提示音主题。</li>
+          <li>音频或语音不可用不会阻止训练计时。</li>
+        </ul>
+      </div>
+
+      <h2>编辑器与草稿</h2>
+      <div class="card">
+        <ul>
+          <li>可创建分组/循环组，设置循环次数与组间休息，增删/复制/移动/拖拽动作步骤。</li>
+          <li>编辑内容每 500ms 防抖自动保存为本地草稿，刷新页面可恢复。</li>
+          <li>保存后可随时在“训练计划”中开始、编辑、复制、设为常用或删除。</li>
+        </ul>
+      </div>
+
+      <h2>中断与恢复</h2>
+      <div class="card">
+        <ul>
+          <li>训练进行中会保存本地快照；关闭或刷新页面后重新打开，首页会提示未完成训练。</li>
+          <li>可继续恢复或放弃；恢复按墙钟时间重新计算进度，不补播过期提醒。</li>
+          <li>系统时间被手动大幅修改时，纯 Web 环境无法保证跨页面恢复绝对准确。</li>
+          <li>页面锁屏/切后台时浏览器可能暂停页面执行，TAKT 不承诺后台持续计时或提醒。</li>
+        </ul>
+      </div>
+
+      <h2>安装与离线</h2>
+      <div class="card">
+        <ul>
+          <li>支持安装为 PWA，主屏幕图标启动后以独立窗口运行。</li>
+          <li>首次加载完成后，核心页面与资源会缓存在设备上，可在离线状态下打开使用。</li>
+          <li>发现新版本时会提示更新；训练期间会暂缓激活，避免打断训练。</li>
+        </ul>
+      </div>
+
+      <p style="margin-top: 28px">
+        <a href="/">返回 TAKT</a> · <a href="/privacy.html">隐私说明</a>
+      </p>
+    </main>
+  </body>
+</html>

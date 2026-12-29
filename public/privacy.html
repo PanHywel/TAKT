@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B0D0B" />
+    <title>TAKT · 隐私说明</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0d0b;
+        --panel: #151915;
+        --border: #2a3029;
+        --text: #f5f7f2;
+        --muted: #929a90;
+        --accent: #b7f34a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+        line-height: 1.7;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 28px 20px 48px;
+      }
+      h1 {
+        margin: 8px 0 4px;
+        color: var(--accent);
+        font-size: 30px;
+        letter-spacing: 0.04em;
+      }
+      h2 {
+        margin: 26px 0 8px;
+        font-size: 18px;
+      }
+      p,
+      li {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .eyebrow {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.18em;
+      }
+      a {
+        color: var(--accent);
+      }
+      ul {
+        padding-left: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">TAKT · PRIVACY</p>
+      <h1>隐私说明</h1>
+      <p>TAKT 是 Local-first 的本地训练工具。本 V1 版本不提供账号系统，也不依赖服务器。</p>
+
+      <h2>我们收集什么</h2>
+      <p>
+        TAKT
+        不收集、不上传你的训练计划、训练记录、设置或音频偏好。应用没有登录、云同步、统计追踪或广告
+        SDK。
+      </p>
+
+      <h2>数据存放在哪里</h2>
+      <ul>
+        <li>训练计划与训练记录保存在当前设备的 IndexedDB。</li>
+        <li>声音与显示/默认训练偏好保存在当前设备的本地浏览器存储。</li>
+        <li>编辑草稿保存在当前设备本地存储。</li>
+        <li>离线缓存由浏览器 Service Worker 管理，用于缓存应用静态资源。</li>
+      </ul>
+
+      <h2>数据导出与删除</h2>
+      <ul>
+        <li>可在“设置 → 数据管理”导出 JSON 备份，备份文件由你自行保存与分享。</li>
+        <li>可通过浏览器清除站点数据或在应用内删除计划/训练记录来移除本地数据。</li>
+        <li>浏览器可能清理站点数据；本应用不将本地存储描述为永久安全，建议定期导出备份。</li>
+      </ul>
+
+      <h2>第三方能力</h2>
+      <ul>
+        <li>提示音由浏览器 Web Audio API 在本地合成，不使用第三方音频播放服务。</li>
+        <li>语音播报使用设备自带 SpeechSynthesis，不将文本发送到 TAKT 服务器。</li>
+        <li>PWA 与离线缓存不涉及用户训练数据的远程存储。</li>
+      </ul>
+
+      <p style="margin-top: 28px"><a href="/">返回 TAKT</a> · <a href="/guide.html">使用说明</a></p>
+    </main>
+  </body>
+</html>
