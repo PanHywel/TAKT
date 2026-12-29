@@ -1286,7 +1286,7 @@ p {
   max-width: 1080px;
   overflow: hidden;
   padding-top: calc(var(--safe-top) + 14px);
-  padding-bottom: calc(var(--safe-bottom) + 14px);
+  padding-bottom: var(--safe-bottom);
 }
 
 .player-page--ready {
@@ -2066,7 +2066,7 @@ p {
   .player-page {
     gap: 4px;
     padding-top: calc(var(--safe-top) + 6px);
-    padding-bottom: calc(var(--safe-bottom) + 6px);
+    padding-bottom: var(--safe-bottom);
   }
 
   .player-controls {
