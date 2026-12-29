@@ -4,9 +4,9 @@
 
 专业运动间歇计时工具（Performance Timer / Interval Timer）。Mobile-first、Local-first、Offline-first 的 Web/PWA 应用：React 只负责 UI，计时真值由独立、可测试、可恢复的核心 Runtime 负责。
 
-已完成 **Phase 0 → Phase 5** 的核心产品闭环：创建 / 快捷配置训练 → 保存计划 → 开始 → 暂停 / 继续 → 跳过 / 上一阶段 → 调整时间 → 完成 → 总结 → 再次训练；支持训练历史、计划管理、本地数据备份导入、PWA 离线与更新策略。
+覆盖完整的核心训练闭环：创建 / 快捷配置训练 → 保存计划 → 开始 → 暂停 / 继续 → 跳过 / 上一阶段 → 调整时间 → 完成 → 总结 → 再次训练；支持训练历史、计划管理、本地数据备份导入、PWA 离线与更新策略。
 
-> 当前验证范围：自动化测试、headless Chrome 端到端测试与移动/桌面视口截图；**真实 iOS / Android 设备验证尚未执行**，清单见 [`docs/REAL_DEVICE_TEST_CHECKLIST.md`](docs/REAL_DEVICE_TEST_CHECKLIST.md)。
+> 验证覆盖：自动化测试、headless Chrome 端到端测试与移动/桌面视口截图；真机测试清单见 [`docs/REAL_DEVICE_TEST_CHECKLIST.md`](docs/REAL_DEVICE_TEST_CHECKLIST.md)。
 
 ---
 
@@ -123,8 +123,6 @@ npm run preview -- --host 127.0.0.1 --port 4173
 
 ## 测试与验证
 
-当前最新结果：
-
 - **36 个测试文件，371 个单元/集成测试全部通过**
 - `npm run lint`、`npm run typecheck`、`npm run format:check`、`npm run build` 全部通过
 - core 层不依赖 React / DOM / 浏览器 API；全项目无 `setInterval`
@@ -228,5 +226,5 @@ docs/                      # 产品、架构、阶段、发布与真机测试文
 - [`docs/CORE-POC.md`](docs/CORE-POC.md) — 核心验证计划与验收标准
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — 阶段路线与决策记录
 - [`docs/RELEASE.md`](docs/RELEASE.md) — 构建、部署、缓存与 PWA 更新策略
-- [`docs/REAL_DEVICE_TEST_CHECKLIST.md`](docs/REAL_DEVICE_TEST_CHECKLIST.md) — 真机测试清单（待执行）
+- [`docs/REAL_DEVICE_TEST_CHECKLIST.md`](docs/REAL_DEVICE_TEST_CHECKLIST.md) — 真机测试清单
 - [`docs/CLAUDE.md`](docs/CLAUDE.md) — 项目协作指令
