@@ -111,3 +111,71 @@ describe('Custom 分组/循环组时间轴', () => {
     expect(zeroRest.some((segment) => segment.id.endsWith('-rest'))).toBe(false);
   });
 });
+
+describe('Custom 动作组语义与放松阶段', () => {
+  it('为动作组片段附加组/轮信息并区分组内休息与组间休息', () => {
+    const timeline = generateTimeline({
+      kind: 'custom',
+      prepareMs: 0,
+      steps: [],
+      groups: [
+        {
+          repeat: 2,
+          restBetweenRoundsMs: 3_000,
+          steps: [
+            { phase: 'work', durationMs: 10_000, label: '深蹲' },
+            { phase: 'rest', durationMs: 5_000 },
+          ],
+        },
+      ],
+    });
+    expect(timeline[0]).toMatchObject({
+      id: 'custom-g1-r1-s1',
+      groupIndex: 1,
+      groupRound: 1,
+      phase: 'work',
+    });
+    expect(timeline[1]).toMatchObject({
+      id: 'custom-g1-r1-s2',
+      groupIndex: 1,
+      groupRound: 1,
+      phase: 'rest',
+      restKind: 'intra-group',
+    });
+    expect(timeline[2]).toMatchObject({
+      id: 'custom-g1-r1-rest',
+      groupIndex: 1,
+      groupRound: 1,
+      phase: 'rest',
+      label: '组间休息',
+      restKind: 'between-rounds',
+    });
+    expect(timeline[3]).toMatchObject({
+      id: 'custom-g1-r2-s1',
+      groupIndex: 1,
+      groupRound: 2,
+    });
+    expect(timeline[4]).toMatchObject({
+      id: 'custom-g1-r2-s2',
+      groupIndex: 1,
+      groupRound: 2,
+      cooldown: true,
+    });
+  });
+
+  it('默认协议最后一段为休息时都标记为放松', () => {
+    const tabata = generateTimeline({
+      kind: 'tabata',
+      rounds: 2,
+      workMs: 20_000,
+      restMs: 10_000,
+      prepareMs: 0,
+    });
+    expect(tabata.at(-1)).toMatchObject({
+      id: 'tabata-round-2-rest',
+      phase: 'rest',
+      cooldown: true,
+    });
+    expect(tabata[1]).not.toHaveProperty('cooldown');
+  });
+});

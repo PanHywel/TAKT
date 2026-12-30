@@ -73,10 +73,19 @@ export function generateTimeline(protocol: WorkoutProtocol): readonly TimelineSe
     }
 
     case 'custom': {
-      const pushCustomStep = (step: CustomStep, id: string, labelOverride?: string): void => {
+      const pushCustomStep = (
+        step: CustomStep,
+        id: string,
+        options: {
+          readonly labelOverride?: string;
+          readonly groupIndex?: number;
+          readonly groupRound?: number;
+          readonly restKind?: 'intra-group' | 'between-rounds';
+        } = {},
+      ): void => {
         const startMs = cursorMs;
         const endMs = startMs + step.durationMs;
-        const label = labelOverride ?? step.label;
+        const label = options.labelOverride ?? step.label;
         segments.push({
           id,
           protocol: 'custom',
@@ -86,6 +95,9 @@ export function generateTimeline(protocol: WorkoutProtocol): readonly TimelineSe
           endMs,
           ...(label !== undefined ? { label } : {}),
           ...(step.exerciseId !== undefined ? { exerciseId: step.exerciseId } : {}),
+          ...(options.groupIndex !== undefined ? { groupIndex: options.groupIndex } : {}),
+          ...(options.groupRound !== undefined ? { groupRound: options.groupRound } : {}),
+          ...(options.restKind !== undefined ? { restKind: options.restKind } : {}),
         });
         cursorMs = endMs;
       };
@@ -94,13 +106,22 @@ export function generateTimeline(protocol: WorkoutProtocol): readonly TimelineSe
         protocol.groups.forEach((group, groupIndex) => {
           for (let round = 1; round <= group.repeat; round += 1) {
             group.steps.forEach((step, stepIndex) => {
-              pushCustomStep(step, `custom-g${groupIndex + 1}-r${round}-s${stepIndex + 1}`);
+              pushCustomStep(step, `custom-g${groupIndex + 1}-r${round}-s${stepIndex + 1}`, {
+                groupIndex: groupIndex + 1,
+                groupRound: round,
+                ...(step.phase === 'rest' ? { restKind: 'intra-group' as const } : {}),
+              });
             });
             if (round < group.repeat && group.restBetweenRoundsMs > 0) {
               pushCustomStep(
                 { phase: 'rest', durationMs: group.restBetweenRoundsMs },
                 `custom-g${groupIndex + 1}-r${round}-rest`,
-                '组间休息',
+                {
+                  labelOverride: '组间休息',
+                  groupIndex: groupIndex + 1,
+                  groupRound: round,
+                  restKind: 'between-rounds',
+                },
               );
             }
           }
@@ -155,6 +176,11 @@ export function generateTimeline(protocol: WorkoutProtocol): readonly TimelineSe
       });
       break;
     }
+  }
+
+  const lastIndex = segments.length - 1;
+  if (lastIndex >= 0 && segments[lastIndex]?.phase === 'rest') {
+    segments[lastIndex] = { ...segments[lastIndex]!, cooldown: true };
   }
 
   return segments;

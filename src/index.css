@@ -1107,6 +1107,17 @@ p {
   margin-bottom: 14px;
 }
 
+.builder-rest-note {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  border-radius: 10px;
+  background: rgba(245, 196, 81, 0.08);
+  color: var(--state-ready);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .builder-steps {
   display: flex;
   flex-direction: column;
@@ -1236,10 +1247,26 @@ p {
   gap: 4px;
 }
 
+.timeline-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.timeline-summary > span {
+  padding: 2px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--bg-primary);
+}
+
 .timeline-item {
   --time-color: var(--accent-primary);
   display: grid;
-  grid-template-columns: 48px 1fr auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
   padding: 7px 10px;
@@ -1256,22 +1283,43 @@ p {
   --time-color: var(--state-ready);
 }
 
+.timeline-item__range {
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .timeline-item__phase {
   color: var(--time-color);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 
 .timeline-item__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.timeline-item__title > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-item__meta {
+  color: var(--text-secondary);
+  font-size: 10px;
   white-space: nowrap;
 }
 
 .timeline-item__time {
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Player */
@@ -1950,6 +1998,8 @@ p {
 .quick-card__meta,
 .plan-card__meta,
 .timeline-item__time,
+.timeline-item__range,
+.timeline-summary,
 .player-round-label,
 .overall-progress__meta,
 .next-card__meta,

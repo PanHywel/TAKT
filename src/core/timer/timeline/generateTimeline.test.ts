@@ -181,6 +181,7 @@ describe('generateTimeline', () => {
         protocol: 'custom',
         phase: 'rest',
         round: null,
+        cooldown: true,
         startMs: 35_000,
         endMs: 50_000,
       });

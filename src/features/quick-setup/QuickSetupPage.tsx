@@ -199,7 +199,7 @@ export function QuickSetupPage() {
               onChangeMs={(restMs) => setField('restMs', restMs)}
             />
             <DurationField
-              label="准备时间"
+              label="热身时间"
               valueMs={values.prepareMs}
               allowZero
               stepMs={5_000}
@@ -207,7 +207,7 @@ export function QuickSetupPage() {
             />
             {mode === 'custom' ? (
               <p className="form-note">
-                需要分组、循环组或更复杂的动作编排？前往
+                需要分组、动作组或更复杂的动作编排？前往
                 <button
                   type="button"
                   className="text-link inline-link"
@@ -247,7 +247,7 @@ export function QuickSetupPage() {
               />
             </label>
             <DurationField
-              label="准备时间"
+              label="热身时间"
               valueMs={values.prepareMs}
               allowZero
               stepMs={5_000}
@@ -275,7 +275,7 @@ export function QuickSetupPage() {
               />
             </label>
             <DurationField
-              label="准备时间"
+              label="热身时间"
               valueMs={values.prepareMs}
               allowZero
               stepMs={5_000}
@@ -286,7 +286,7 @@ export function QuickSetupPage() {
 
         {mode === 'open' ? (
           <DurationField
-            label="准备时间"
+            label="热身时间"
             valueMs={values.prepareMs}
             allowZero
             stepMs={5_000}

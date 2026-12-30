@@ -12,6 +12,7 @@ import {
   formatElapsedMs,
   maxRound,
   phaseLabel,
+  segmentPhaseLabel,
   segmentTitle,
 } from '../../shared/format';
 
@@ -145,7 +146,7 @@ export function WorkoutPlayerPage() {
     setAudioCheckTick((value) => value + 1);
   };
 
-  const phaseTitle = phaseLabel(phase);
+  const phaseTitle = currentSegment ? segmentPhaseLabel(currentSegment) : phaseLabel(phase);
   const statusLabel = isPaused ? '已暂停' : session.status === 'running' ? phaseTitle : '完成';
   const roundText =
     currentRound !== null
@@ -255,7 +256,7 @@ export function WorkoutPlayerPage() {
             </h2>
             <p className="next-card__meta">
               {nextSegment
-                ? `${phaseLabel(nextSegment.phase)} · ${formatDurationLabel(
+                ? `${segmentPhaseLabel(nextSegment)} · ${formatDurationLabel(
                     nextSegment.endMs - nextSegment.startMs,
                   )}`
                 : '完成后将进入训练总结'}

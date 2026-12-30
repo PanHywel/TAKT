@@ -19,4 +19,12 @@ export interface TimelineSegment {
   readonly exerciseId?: string;
   readonly label?: string;
   readonly task?: string;
+  /** Custom 动作组序号（从 1 开始）；仅分组自定义计划存在。 */
+  readonly groupIndex?: number;
+  /** Custom 动作组内第几组（从 1 开始）。 */
+  readonly groupRound?: number;
+  /** 休息片段语义：组内休息 / 组间休息（用于界面清晰区分）。 */
+  readonly restKind?: 'intra-group' | 'between-rounds';
+  /** 是否为训练末尾的放松/运动后恢复片段。 */
+  readonly cooldown?: boolean;
 }

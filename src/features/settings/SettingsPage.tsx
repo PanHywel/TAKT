@@ -17,7 +17,7 @@ import type { AudioCueKind } from '../../services/audio/AudioEventMapper';
 import { parseBackupPayload, type TaktBackup } from '../../services/settings/BackupService';
 
 const PREVIEW_CUES: ReadonlyArray<{ readonly kind: AudioCueKind; readonly label: string }> = [
-  { kind: 'ready-ending', label: '准备结束' },
+  { kind: 'ready-ending', label: '热身结束' },
   { kind: 'work-start', label: '运动开始' },
   { kind: 'rest-start', label: '休息开始' },
   { kind: 'countdown', label: '倒数' },
@@ -321,7 +321,7 @@ export function SettingsPage() {
             用于 Quick Setup 的初始值（HIIT / Custom 等模式）与新建自定义计划。
           </p>
           <DurationField
-            label="默认准备时间"
+            label="默认热身时间"
             valueMs={ui.defaultPrepareMs}
             allowZero
             stepMs={5_000}

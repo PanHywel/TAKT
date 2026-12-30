@@ -38,13 +38,13 @@ export function WorkoutSummaryStats({ summary }: { readonly summary: WorkoutSumm
           </strong>
         </div>
         <div className="stat-card">
-          <span className="stat-card__label">实际休息</span>
+          <span className="stat-card__label">实际休息（含放松）</span>
           <strong className="stat-card__value">
             {formatDurationLabel(summary.restDurationMs)}
           </strong>
         </div>
         <div className="stat-card">
-          <span className="stat-card__label">准备时间</span>
+          <span className="stat-card__label">热身时间</span>
           <strong className="stat-card__value">
             {formatDurationLabel(summary.readyDurationMs)}
           </strong>

@@ -74,6 +74,10 @@ export function parseSecondsInput(value: string): number | null {
   return Math.round(seconds * 1_000);
 }
 
+export function formatTimelineRange(startMs: number, endMs: number): string {
+  return `${formatDurationLabel(startMs)}–${formatDurationLabel(endMs)}`;
+}
+
 export function formatRoundInfo(round: number | null, totalRounds: number | null): string {
   if (round === null) {
     return '';
@@ -87,12 +91,32 @@ export function formatRoundInfo(round: number | null, totalRounds: number | null
 export function phaseLabel(phase: TimelinePhase): string {
   switch (phase) {
     case 'ready':
-      return '准备';
+      return '热身';
     case 'work':
       return '运动';
     case 'rest':
       return '休息';
   }
+}
+
+/** 面向用户的片段阶段名称：区分热身/运动/休息/组内休息/组间休息/放松。 */
+export function segmentPhaseLabel(segment: TimelineSegment): string {
+  if (segment.cooldown) {
+    return '放松';
+  }
+  if (segment.phase === 'ready') {
+    return '热身';
+  }
+  if (segment.phase === 'work') {
+    return '运动';
+  }
+  if (segment.restKind === 'between-rounds') {
+    return '组间休息';
+  }
+  if (segment.restKind === 'intra-group') {
+    return '组内休息';
+  }
+  return '休息';
 }
 
 export function protocolKindLabel(kind: WorkoutProtocolKind): string {
@@ -125,7 +149,17 @@ export function protocolDurationLabel(protocol: WorkoutProtocol): string {
 }
 
 export function segmentTitle(segment: TimelineSegment): string {
-  return segment.label ?? segment.task ?? phaseLabel(segment.phase);
+  if (segment.label !== undefined) {
+    const trimmed = segment.label.trim();
+    if (segment.cooldown && (trimmed === '' || trimmed === '休息')) {
+      return '放松';
+    }
+    return segment.label;
+  }
+  if (segment.task !== undefined) {
+    return segment.task;
+  }
+  return segmentPhaseLabel(segment);
 }
 
 export function maxRound(timeline: readonly TimelineSegment[]): number | null {

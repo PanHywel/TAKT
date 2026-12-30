@@ -99,7 +99,7 @@ try {
   await page.getByLabel('轮数', { exact: true }).fill('1');
   await page.getByLabel('运动时长', { exact: true }).fill('2');
   await page.getByLabel('休息时长', { exact: true }).fill('1');
-  await page.getByLabel('准备时间', { exact: true }).fill('0');
+  await page.getByLabel('热身时间', { exact: true }).fill('0');
   await waitForText(page, '共 2 个时间轴片段');
   await page.screenshot({ path: `${SCREENSHOT_DIR}/quick-setup-mobile.png` });
   await page.getByRole('button', { name: '保存为训练计划' }).click();
@@ -130,7 +130,7 @@ try {
 
   // 跳过 -> 回退 -> 自动完成
   await page.getByRole('button', { name: '跳过' }).click();
-  await waitForText(page, '休息');
+  await waitForText(page, '放松');
   await page.getByRole('button', { name: '上一阶段' }).click();
   await page.waitForURL('**/summary', { timeout: 12_000 });
   await waitForText(page, '训练完成');
@@ -186,9 +186,9 @@ try {
   await waitForText(page, '自定义训练编辑器');
   await page.screenshot({ path: `${SCREENSHOT_DIR}/builder-mobile.png` });
   await page.getByLabel('训练名称').fill('Builder 草稿');
-  await page.getByRole('button', { name: '添加循环组' }).click();
+  await page.getByRole('button', { name: '添加动作组' }).click();
   const groups = page.locator('.builder-group');
-  assert.equal(await groups.count(), 2, '应添加第二个循环组');
+  assert.equal(await groups.count(), 2, '应添加第二个动作组');
   await page.waitForTimeout(800);
   await page.reload({ waitUntil: 'networkidle' });
   await waitForText(page, '自定义训练编辑器');
@@ -220,7 +220,7 @@ try {
 
   await desktop.getByRole('button', { name: /Open Timer/ }).click();
   await desktop.waitForURL('**/quick/open');
-  await desktop.getByLabel('准备时间', { exact: true }).fill('0');
+  await desktop.getByLabel('热身时间', { exact: true }).fill('0');
   await desktop.getByLabel('训练名称').fill('Open Timer E2E');
   await desktop.screenshot({ path: `${SCREENSHOT_DIR}/quick-setup-desktop.png` });
   await desktop.getByRole('button', { name: '开始训练' }).click();
